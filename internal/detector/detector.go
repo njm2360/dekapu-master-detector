@@ -58,11 +58,12 @@ type Event struct {
 // 例外は自分の入室直後のバースト区間のみで、これはマスクで除外する。
 const (
 	maskReleaseAfter = 120 * time.Second // 復元行がこの間なければバースト終了とみなす
-	sanityWindow     = 10 * time.Second  // 復元行にSanity行が追随したとみなす最大間隔
+	sanityWindow     = 15 * time.Second  // 復元行にSanity行が追随したとみなす最大間隔
 	takeoverHits     = 3                 // 下げると検知は速いが誤検知が増える
 )
 
-var restoreLineRe = regexp.MustCompile(`^\[Behaviour\] All \d+ bunches for DekapuPersistenceData collected, now restoring\.`)
+// ビルドによって "[Behaviour] " プレフィックスが付かない行があるため任意にする
+var restoreLineRe = regexp.MustCompile(`^(?:\[Behaviour\] )?All \d+ bunches for DekapuPersistenceData collected, now restoring\.`)
 
 type Detector struct {
 	state State

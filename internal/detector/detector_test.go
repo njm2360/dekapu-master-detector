@@ -77,6 +77,21 @@ func TestTakeoverByThreeStreak(t *testing.T) {
 	wantEvents(t, *ev, Event{Cause: CauseTakeover, From: StateNotMaster, To: StateMaster})
 }
 
+// 復元行は "[Behaviour] " なしでも出る。Sanityが10秒を少し超えて追随しても奪取と判定できることを確認する
+func TestTakeoverWithUnprefixedRestoreAndElevenSecondLag(t *testing.T) {
+	d, ev := notMasterUnmasked(t)
+	const restoreNoPrefix = "All 10 bunches for DekapuPersistenceData collected, now restoring."
+	for i := range 3 {
+		d.Feed(at(200+i*100), restoreNoPrefix)
+		d.Tick(at(200 + i*100 + 11))
+		d.Feed(at(200+i*100+11), lineSanity)
+	}
+	if !d.IsMaster() {
+		t.Fatal("want MASTER")
+	}
+	wantEvents(t, *ev, Event{Cause: CauseTakeover, From: StateNotMaster, To: StateMaster})
+}
+
 func TestBurstMaskBlocksJudgment(t *testing.T) {
 	d, _ := newWithEvents()
 	d.Feed(at(0), lineNotMaster)
